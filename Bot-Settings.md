@@ -1,0 +1,25 @@
+## Bot settings and spending caps
+
+Operators are the people who run the bot itself, listed by Discord user ID in `LLMCORD_OPERATOR_IDS` (see [live testing](Native-Pi-Hosting)). They are separate from server admins. An operator sees **Bot settings** in the account menu; for anyone else that page does not exist. Every save there checks the operator list again and is recorded in the audit log.
+
+Bot settings has three tabs: **Spending** (the caps below), **Usage by server** and **Backend** (model profiles, below). Add `?tab=usage` or `?tab=backend` to open one directly.
+
+**Usage by server** lists every server's model calls: requests, input and output tokens, estimated USD and calls without a cost estimate, costliest first, with a total row. Choose a **Period**: This spending period (from the reset day, UTC; the default), Last 7 days or Last 30 days. A server appears by its Discord name when the operator's own Discord account can see it, otherwise as "Server (ID …1234)" with the last four digits; calls with no server show as "No server". Each server keeps usage only for its own period (**Keep usage and log for** in its Server settings), so this table can show less than the Spending tab. The table is read-only.
+
+**Spending caps** apply to the whole bot, across every server, and use the same estimated USD cost as the reply footer:
+
+- **Soft cap**: when spending this period reaches it, each operator gets one Discord DM. Nothing is paused.
+- **Hard cap**: each operator gets one DM, and new character replies, ambient turns, catch-ups and memory updates pause until the reset day or until an operator raises the cap. A turn that already started finishes. `/summon` answers with a private notice; ambient chat stays silent. Mentions and replies stay silent unless **Post a notice in the channel** is switched on, which posts at most once an hour per channel.
+- **Reset day**: the period starts on this day of the month (1–28, UTC). Both caps start off (blank); leave a field blank to turn that cap off.
+
+Calls without a cost estimate (models with no configured price, or a provider that did not report tokens) count as $0, and the panel shows how many there were this period. Set prices in `config.yaml` to include them. Daily spend totals are kept for 400 days, independent of history retention, so clearing old conversations does not lower the period's spend.
+
+## Model profiles (Backend tab)
+
+A **model profile** names a provider, a model and its settings; the three **roles** (**Dialogue**, **Director**, **Memory**) each use one profile. `config.yaml` still defines the starting profiles and roles. On the **Backend** tab an operator can add a profile, edit any profile (editing a `config.yaml` profile saves a dashboard copy that overrides it: "From: Dashboard (overrides config.yaml)"), and assign the roles. **Reset to config.yaml** removes the dashboard copy; **Delete** removes a dashboard-only profile, which must not be assigned to a role. Changes apply from the next message without a restart; a turn that already started keeps the profiles it began with, including the memory work it starts. The prompt preview follows the same profiles.
+
+**API keys are never entered or shown.** The **API key** field takes a reference such as `${OPENAI_API_KEY}` to a variable in the bot's environment whose name ends in `_API_KEY`; the page shows only "set" or "missing" for the dashboard's own environment. Each key may only be sent to its own provider: `OPENAI_API_KEY` to `api.openai.com`, `ANTHROPIC_API_KEY` to `api.anthropic.com`, and `GEMINI_API_KEY` or `GOOGLE_API_KEY` to `generativelanguage.googleapis.com`, over HTTPS. To use a key with another endpoint, list it in `LLMCORD_KEY_HOSTS` (see [live testing](Native-Pi-Hosting)). A profile that breaks this rule is refused when saved, and the bot refuses it again before each call, so a later environment change cannot leak a key. Members then see "The bot's model setup needs attention" with a reference ID; the detail is in the bot log and the turn log. Profiles in `config.yaml` are trusted as written and are not checked this way. Anthropic profiles always use `api.anthropic.com` and take no **Base URL**.
+
+**Test connection** in the editor sends one short request with the form's current (unsaved) settings from the dashboard process and shows "Connected. <model> replied in N ms." or the provider's error, with any key value removed. It uses the dashboard's environment, is not counted in usage, and gives up after about 20 seconds without retries. A profile without a key is not pinned, so the test (like the bot) will call any address typed into **Base URL**, including ones only the dashboard's host can reach; only operators can run it. Every save, delete, role change and test is recorded in the audit log with profile and field names only, never values. A dashboard profile stores every field, including today's defaults, so it does not follow later changes to the built-in defaults.
+
+The dashboard reads `config.yaml` when it starts; restart it after editing the file so the Backend tab shows the same profiles as the bot.

@@ -1,0 +1,8 @@
+Each member can keep favorite characters with `/favorites add`. A favorite has an effect only in channels where that character can already appear (its world, or a hub linked to it); it never lets a character into another world. Favorites are a preference, not a personal fact, so they need no `/memory opt_in`.
+
+- **Lean** (default): when you post, favorites that are in the channel's cast are more likely to answer you, and they get a better chance at ambient replies. Other members are still answered.
+- **Step in**: a favorite who is eligible here but not in the cast can also answer you, for that message only. The saved cast does not change.
+
+Choose with `/favorites mode`. Admins set the favorites limit and the largest cast in the dashboard (Server setup, Server settings); lowering a limit keeps existing casts and favorites.
+
+**Archived favorites** (off by default): an admin can turn on "Archived favorites can answer their members" in Server settings. Members can then keep archived characters as favorites; they are listed with "(archived)" and count toward the limit. An archived favorite answers only the member who chose it, only to that member's own messages (mentions, replies and ambient), and only in channels where its world is available. It acts like step in in both modes, but never joins a cast, a game or `/summon`, and never answers other members. Turning the setting off hides them again without removing them. While it is off, hidden favorites don't count toward the limit, so after turning it back on a member can be over the limit; their list can then shrink but not grow, as after lowering the limit.
